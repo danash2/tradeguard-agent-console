@@ -52,6 +52,7 @@ New challenge work includes:
 - Automated WebMCP contract, golden-path, static-server and secret-scan tests.
 - Judge runbook, prior-work separation, claim ledger and security documentation.
 - A production Vercel deployment that serves the public competition console without local setup.
+- A separate public GitHub repository containing only the competition-safe layer.
 
 See `PREEXISTING_WORK.md` for the exact prior/new boundary.
 
@@ -63,7 +64,7 @@ The challenge data is deterministic on purpose: judges do not need market hours,
 
 Automated tests load the real tool definitions against a mock WebMCP registration surface, verify all seven tool contracts, execute the XAUUSD golden path, cover invalid symbol/strategy/risk cases, enforce read-only annotations and scan the public layer for common secret/private-path patterns.
 
-The production demo is deployed on Vercel and has been verified to return HTTP 200 with the expected console. Native WebMCP discovery in an eligible browser remains a separate final certification gate and will not be claimed until rehearsed.
+The production demo is deployed on Vercel and has been verified to return HTTP 200 with the expected console. The public repository release commit `8b87c94335ace5c9f8e40cfd7a18cb11513c08a6` also completed its first GitHub Actions verification workflow successfully. Native WebMCP discovery in an eligible browser remains a separate final certification gate and will not be claimed until rehearsed.
 
 ## Safety
 
@@ -85,6 +86,7 @@ The second challenge was WebMCP's evolving draft API. The implementation was upd
 - Every public tool is read-only by design and CI checks that no live order primitives enter the public tool layer.
 - Unsupported WebMCP environments are reported explicitly rather than silently falling back and claiming success.
 - The public layer has an evidence/claim discipline so demo fixture values are not presented as live market facts.
+- The public source repository is separate from the private TradeGuard execution engine.
 
 ## What we learned
 
@@ -99,7 +101,7 @@ After the challenge, the same read-only pattern could be connected to authentica
 ## Links — FINALIZE BEFORE SUBMISSION
 
 - Live demo: `https://tradeguard-agent-console.vercel.app`
-- Public repository: `TODO_PUBLIC_REPO_URL`
+- Public repository: `https://github.com/danash2/tradeguard-agent-console`
 - Demo video: `TODO_YOUTUBE_URL`
 
 ## Required final verification
@@ -108,6 +110,6 @@ Do not submit this text until:
 
 - Native WebMCP browser path is verified.
 - ChatGPT in-app browser path is verified if required/available for judging.
-- Public repository is open and license is at root.
+- Final public repository review confirms the license and required source are present.
 - Final video URL is public and the final cut is under three minutes.
 - Every factual/quantitative claim is checked against `CLAIM_LEDGER.md`.
