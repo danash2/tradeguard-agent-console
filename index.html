@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="TradeGuard Agent Console — a read-only WebMCP demo where humans and agents inspect the same market evidence, blockers, missed opportunities and risk plans." />
+  <title>TradeGuard Agent Console · WebMCP Demo</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">OpenAI WebMCP Challenge · Competition Build</div>
+        <h1>TradeGuard Agent Console</h1>
+        <p class="subtitle">A shared market-evidence workspace where a human and an agent inspect the same strategy state, blockers, missed-opportunity evidence and simulated risk plan. The competition build is deliberately read-only.</p>
+      </div>
+      <div class="hero-meta" aria-label="Demo status">
+        <div><span>Mode</span><strong>DEMO_ONLY</strong></div>
+        <div><span>Order writes</span><strong>Disabled</strong></div>
+        <div><span>WebMCP</span><strong id="webmcp-status" data-state="checking">Checking…</strong></div>
+        <div><span>Last tool</span><strong id="last-tool">human_view</strong></div>
+      </div>
+    </header>
+
+    <section id="webmcp-banner" class="webmcp-banner" role="status" aria-live="polite">
+      Checking whether this browser exposes WebMCP…
+    </section>
+
+    <section class="toolbar" aria-label="Asset controls">
+      <div>
+        <span class="badge">Human + Agent shared state</span>
+        <strong id="asset-title" style="margin-left:10px">XAUUSD</strong>
+      </div>
+      <div class="toolbar-actions">
+        <label>
+          <span class="muted">Asset</span>
+          <select id="symbol-select" aria-label="Select asset">
+            <option value="XAUUSD">XAUUSD</option>
+            <option value="BTCUSD">BTCUSD</option>
+          </select>
+        </label>
+        <button id="reset-demo" class="reset-button" type="button">Reset demo</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card market">
+        <h2>1 · Market evidence</h2>
+        <div id="market-panel"></div>
+      </article>
+
+      <article class="card strategies">
+        <h2>2 · Strategy readiness</h2>
+        <div id="strategy-panel"></div>
+      </article>
+
+      <article class="card blocker" id="blocker-panel-card">
+        <h2>3 · Why is the trade waiting?</h2>
+        <div id="blocker-panel"></div>
+      </article>
+
+      <article class="card risk">
+        <h2>4 · Risk-plan simulation</h2>
+        <div id="risk-panel"></div>
+      </article>
+
+      <article class="card missed">
+        <h2>5 · Missed-opportunity evidence</h2>
+        <div id="missed-panel"></div>
+      </article>
+
+      <article class="card health">
+        <h2>6 · Execution health</h2>
+        <div id="health-panel"></div>
+      </article>
+
+      <article class="card log">
+        <h2>Agent call log</h2>
+        <div id="agent-log"></div>
+      </article>
+    </section>
+
+    <div class="safety">
+      <strong>Competition safety boundary:</strong> this public demo exposes read-only WebMCP tools and deterministic demo evidence. It cannot place, stage, modify or close a real trade. The private TradeGuard trading engine, credentials and broker account data are not included in this competition layer.
+    </div>
+  </main>
+
+  <script src="./demo-data.js"></script>
+  <script src="./app.js"></script>
+  <script src="./webmcp-tools.js"></script>
+</body>
+</html>

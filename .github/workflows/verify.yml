@@ -1,0 +1,86 @@
+name: Verify TradeGuard Agent Console
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JavaScript syntax
+        run: |
+          node --check demo-data.js
+          node --check app.js
+          node --check webmcp-tools.js
+          node --check tests/webmcp-contract-test.mjs
+
+      - name: WebMCP contract and golden path
+        run: node tests/webmcp-contract-test.mjs
+
+      - name: UI, dependency and external-resource audit
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text(encoding='utf-8')
+          assert '<html lang="en">' in html
+          assert 'name="viewport"' in html
+          assert 'aria-live="polite"' in html
+          assert 'aria-label="Select asset"' in html
+          refs = re.findall(r'(?:src|href)=["\']([^"\']+)["\']', html)
+          external = [u for u in refs if u.startswith(('http://', 'https://', '//'))]
+          assert not external, f'Unexpected external runtime resource: {external}'
+          for expected in ['./styles.css', './demo-data.js', './app.js', './webmcp-tools.js']:
+              assert expected in refs, f'Missing local runtime reference: {expected}'
+          for name in ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'requirements.txt']:
+              assert not Path(name).exists(), f'Unexpected dependency manifest: {name}'
+          print('UI/dependency audit passed')
+          PY
+
+      - name: Static server smoke test
+        run: |
+          python3 -m http.server 8080 >/tmp/tg-webmcp.log 2>&1 &
+          PID=$!
+          trap 'kill $PID 2>/dev/null || true' EXIT
+          sleep 2
+          curl --fail --silent http://127.0.0.1:8080/ >/tmp/index.html
+          curl --fail --silent http://127.0.0.1:8080/webmcp-tools.js >/tmp/tools.js
+          grep -q 'TradeGuard Agent Console' /tmp/index.html
+          grep -q 'get_market_snapshot' /tmp/tools.js
+
+      - name: Public safety scan
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('.')
+          ignored = {'.git'}
+          allowed = {'.html', '.css', '.js', '.mjs', '.md', '.json', '.txt', '.yml', '.yaml'}
+          chunks = []
+          for p in root.rglob('*'):
+              if not p.is_file() or p.suffix.lower() not in allowed or any(part in ignored for part in p.parts):
+                  continue
+              chunks.append(p.read_text(encoding='utf-8', errors='ignore'))
+          text = '\n'.join(chunks)
+          patterns = {
+              'OpenAI secret key': r'\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}',
+              'GitHub token': r'\bgh[pousr]_[A-Za-z0-9]{20,}',
+              'AWS access key': r'\bAKIA[0-9A-Z]{16}\b',
+              'private Windows path': r'[A-Za-z]:\\Users\\[^\\\s]+',
+              'private env assignment': r'(?im)^\s*(?:OPENAI_API_KEY|GITHUB_TOKEN|MT5_PASSWORD)\s*=\s*[^\s#]+',
+          }
+          hits = [name for name, pattern in patterns.items() if re.search(pattern, text)]
+          assert not hits, f'Potential secret/private data found: {hits}'
+          tools = Path('webmcp-tools.js').read_text(encoding='utf-8')
+          for token in ['order_send(', 'TRADE_ACTION_DEAL', 'TRADE_ACTION_PENDING', 'writes_allowed = true']:
+              assert token not in tools, f'Forbidden live-write token found: {token}'
+          print('Public safety scan passed')
+          PY
