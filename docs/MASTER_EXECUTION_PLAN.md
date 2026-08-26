@@ -1,43 +1,42 @@
 # TradeGuard WebMCP Challenge — Master Execution Control
 
-**Status:** ACTIVE BUILD — DEPLOYED / NATIVE WEBMCP CERTIFICATION PENDING
+**Status:** FINALIZATION — WEBMCP CERTIFIED / VIDEO + DEVPOST FINALIZATION PENDING
 
 **Private baseline:** `main@5d44ed4bddd800bef42a33557223991b1c041c4d`
 
 **Competition branch:** `competition/webmcp-2026`
 
-**Production demo:** `https://tradeguard-agent-console.vercel.app`
+**Production demo:** https://tradeguard-agent-console.vercel.app
 
-**Official Devpost cutoff used by this project:** September 3, 2026 at 1:00 PM Pacific. Internal target: submit at least three hours earlier.
+**Public repository:** https://github.com/danash2/tradeguard-agent-console
 
-This file is the operational source of truth for the competition build. No final `READY` decision is allowed until every GO/NO-GO gate below is complete.
+**Safe official cutoff used by this project:** September 3, 2026 at 1:00 PM Pacific.
 
-## Fixed strategy
+This file is the operational source of truth. The project is not called FINAL READY until the demo video, final claim review and Devpost submission package are complete.
 
-- Keep the production TradeGuard engine private and unchanged by competition presentation work.
-- Build a separate public, read-only competition layer.
+## Fixed competition strategy
+
+- Keep the production TradeGuard engine private.
+- Submit only the separate read-only competition layer.
 - Present one short judge golden path rather than the full trading platform.
-- WebMCP must be the reason the experience is better, not a decorative integration.
-- The human and agent must see the same evidence and state after each tool call.
-- Never expose broker credentials, API keys, private account data or live-trading write capability.
-- Do not claim profitability, accuracy or safety metrics unless a reproducible artifact supports them.
+- Make WebMCP the core interaction model, not a decorative integration.
+- Keep agent actions visible in the same human-facing console.
+- Expose no broker credentials, account data, API secrets or live-trading write tools.
+- Make no profitability or predictive-superiority claims.
 
-## Judge golden path
+## Certified judge golden path
 
-1. Open the live TradeGuard Agent Console.
-2. Ask the agent to review `XAUUSD`.
-3. Agent calls `get_market_snapshot` and `get_strategy_readiness`.
-4. Ask why Gold Scalp is waiting.
-5. Agent calls `explain_trade_blocker`.
-6. Ask the agent to focus the evidence behind the blocker.
-7. Agent calls `focus_market_evidence`; the same evidence becomes visible/highlighted to the human.
-8. Ask whether similar blocked opportunities were correct blocks or review-worthy.
-9. Agent calls `review_missed_opportunities` without automatically changing strategy rules.
-10. Ask for a BUY risk simulation with a fixed dollar risk budget.
-11. Agent calls `simulate_risk_plan` and the human sees entry/stop/targets in the same console.
-12. Ask for execution health; agent calls `get_execution_health` and confirms the public build is simulation/read-only.
+1. `get_market_snapshot` for `XAUUSD`.
+2. `get_strategy_readiness` for `XAUUSD`.
+3. `explain_trade_blocker` for `gold_scalp`.
+4. `focus_market_evidence` using the returned evidence ID.
+5. `review_missed_opportunities` for Gold Scalp.
+6. `simulate_risk_plan` for XAUUSD BUY with `$25` risk.
+7. `get_execution_health` and confirm `writes=false` / `SIMULATION_ONLY`.
 
-## WebMCP tools — required final set
+## WebMCP certification — PASS
+
+Chrome WebMCP-capable tooling discovered exactly these seven tools:
 
 - `get_market_snapshot`
 - `get_strategy_readiness`
@@ -47,169 +46,78 @@ This file is the operational source of truth for the competition build. No final
 - `simulate_risk_plan`
 - `get_execution_health`
 
-All public competition tools must be schema-constrained and read-only. There is deliberately no tool that places, stages, modifies or closes a real trade.
+The complete flow was reset and repeated three consecutive times: **21/21 successful calls with identical deterministic results**.
 
-## Judging score targets
+Secondary BTCUSD path passed. Negative cases for unsupported symbol, unknown strategy and invalid risk budgets passed. No live-order tool exists. The only non-functional console issue observed was a `favicon.ico` 404, accepted as cosmetic and non-blocking.
 
-| Criterion | Minimum target | Proof we must show |
-|---|---:|---|
-| WebMCP Leverage | 9/10 | Agent uses structured tools; human-visible state changes; task is meaningfully easier than visual dashboard interpretation |
-| Execution | 9/10 | Live URL, stable golden path, browser rehearsal, automated tests, graceful failure states |
-| Potential Impact | 8/10 | Clear workflow value: faster evidence review, explainable blockers, safer risk simulation |
-| Creativity & Ambition | 9/10 | Shared human-agent financial evidence console, not another chat wrapper |
+See `NATIVE_WEBMCP_CERTIFICATION.md` for the detailed certification record.
 
-## Mandatory eligibility/submission controls
+## Official-rule interpretation used for finalization
 
-- [x] Production Live URL exists and serves the expected console without local setup.
-- [ ] Live URL works with native WebMCP discovery in ChatGPT in-app browser or supported WebMCP browser.
-- [ ] Public repository exists and contains all challenge-source files required to evaluate the project.
-- [x] Open-source MIT license is present at the root of the clean public-export package.
-- [x] `PREEXISTING_WORK.md` clearly separates prior TradeGuard work from challenge-period WebMCP work.
-- [x] Dated commits prove meaningful WebMCP extension after challenge opening.
-- [x] README has a less-than-60-second judge setup path and production URL.
-- [ ] Public YouTube demo is under 3 minutes, has audio, and visibly demonstrates native WebMCP tool use.
-- [x] Submission draft explains why WebMCP is a strong fit, how UX improves, what human+agent can now do, and how tools were implemented.
-- [x] Submission draft and public-safe materials do not imply live trading capability in the public demo.
-- [x] Current judge-facing materials are English.
-- [ ] Final deployment and public repo are confirmed reachable for the full judging period.
+The challenge rules allow judges to test using either ChatGPT's in-app browser or Google Chrome 149+ with WebMCP enabled. Therefore a successful supported-Chrome certification satisfies the mandatory WebMCP browser gate. A second browser/profile remains optional resilience testing and is not a submission blocker.
 
-## Security/trust checklist
+## Current gate matrix
 
-- [x] Competition concept is read-only by design.
-- [x] No live order tool is registered.
-- [x] Tool inputs have schemas and supported-symbol validation.
-- [x] Risk planning is simulation-only.
-- [x] Demo data is deterministic so market inactivity cannot break the judge path.
-- [x] Competition CI secret/private-path scan passes for the public layer.
-- [x] Common live-order primitives are rejected by CI checks.
-- [x] Error/unsupported-browser state is explicit instead of silently claiming WebMCP success.
-- [x] Claim ledger prohibits presenting fixture prices/latency as current broker data.
-- [ ] Dependency/external-resource surface is captured in a final audit artifact.
-- [ ] Browser console is clean during native WebMCP golden-path recording.
-- [ ] CSP/hosting headers are reviewed and final deployment hardening decision is recorded.
+| Gate | State | Evidence / remaining work |
+|---|---|---|
+| Eligibility | **GO** | Public repo exists, MIT license present, prior/new work separated. |
+| WebMCP | **GO** | Seven tools discovered and executed natively in supported Chrome path. |
+| Golden Path | **GO** | 3 consecutive complete runs, 21/21 calls. |
+| Safety | **GO** | Read-only tools; no live order path; negative cases pass. |
+| Public Repo | **GO** | `danash2/tradeguard-agent-console`, Actions green. |
+| Deployment | **GO** | Vercel production URL serves expected console. |
+| Evidence | **GO for product certification** | Certification report/results/screenshots produced; select final video frames. |
+| UX | **GO** | Shared visible state and deterministic reset verified. |
+| Video | **NO-GO** | Final <3-minute narrated video still must be created and uploaded publicly. |
+| Submission Copy | **PROVISIONAL GO** | Draft ready; insert final video URL and perform last claim check. |
+| Red Team | **PENDING** | Run after final video/copy are frozen. |
+| Final Submission | **NO-GO** | Waiting only on video, last red-team/claim pass and Devpost submission. |
 
-## Product/UX checklist
+## Completed controls
 
-- [x] Single-page console exists.
-- [x] Market evidence is visible.
-- [x] Strategy readiness is visible.
-- [x] Blocker explanation is visible.
-- [x] Agent tool can focus the exact evidence the human sees.
-- [x] Risk simulation is visible.
-- [x] Missed-opportunity evidence is visible.
-- [x] Execution-health/read-only state is visible.
-- [x] Agent call log is visible.
-- [x] Explicit WebMCP detected/not-detected/error status is implemented.
-- [x] One-click deterministic Reset demo is implemented.
-- [x] Responsive mobile/tablet CSS fallback is implemented.
-- [x] Keyboard focus / labels / non-color text states are included in the public layer.
-- [x] Loading/error/unsupported-browser states are clear.
-- [ ] Final native-browser visual rehearsal confirms no clipping/console errors.
+- [x] Production live URL exists.
+- [x] Public repository exists.
+- [x] MIT license is at public repo root.
+- [x] Private TradeGuard engine remains private.
+- [x] Prior work vs challenge work is documented.
+- [x] Seven schema-constrained read-only tools exist.
+- [x] Native supported-Chrome WebMCP discovery passes.
+- [x] Three consecutive golden-path runs pass.
+- [x] BTCUSD secondary path passes.
+- [x] Unsupported symbol/strategy/risk cases fail safely.
+- [x] No live-trading WebMCP tool exists.
+- [x] Competition CI is green.
+- [x] Public repo CI is green.
+- [x] Secret/private-path scan passes.
+- [x] Static hosting smoke test passes.
+- [x] Demo data is deterministic.
+- [x] Claim ledger exists.
+- [x] Historical P/L is excluded as WebMCP proof.
+- [x] Production deployment is reachable.
+- [x] README includes live demo and public repo.
+- [x] Submission draft includes public repo URL.
 
-## Evidence and claims checklist
+## Remaining mandatory work
 
-- [x] Claim ledger exists and separates verified, pending and prohibited claims.
-- [x] Historical TradeGuard P/L is excluded as proof of WebMCP quality.
-- [x] CI evidence exists for seven tool definitions, golden-path handler execution and negative cases.
-- [x] Production deployment evidence exists in `DEPLOYMENT_EVIDENCE.md`.
-- [ ] Capture native tool-discovery success and each visible tool invocation in browser screenshots/video.
-- [ ] Capture final screenshots of shared-state transitions for fallback judging.
-- [ ] Optional: measure WebMCP-assisted flow versus manual dashboard navigation without overstating causality.
-- [ ] Record final known limitations after native browser testing.
+1. Produce a **public demo video under 3 minutes with audio** using the certified flow.
+2. Make sure the recording visibly shows WebMCP tool use and shared UI state changes.
+3. Upload the video publicly and place its URL in the submission draft.
+4. Re-run the final claim ledger against every sentence shown/spoken in the video and Devpost text.
+5. Run one final public URL + public repo reachability check.
+6. Run final red-team review against the judging criteria and eligibility rules.
+7. Submit on Devpost before the safe cutoff.
+8. After submission closes, freeze the submitted repo/site/submission until judging ends.
 
-## QA matrix
+## Video structure — 2:45 target
 
-- [x] JavaScript syntax pass in CI.
-- [x] Required 7 WebMCP tools register in automated contract harness.
-- [x] Tools have valid names/descriptions/input schemas in automated checks.
-- [x] XAUUSD golden-path handler execution passes in CI.
-- [x] Unknown symbol is rejected cleanly.
-- [x] Unknown strategy is rejected cleanly.
-- [x] Invalid risk budget is rejected.
-- [x] No public tool contains checked live order-send primitives.
-- [x] Static hosting smoke test passes in CI.
-- [x] Secret/private-path scan passes in CI.
-- [x] Clean public-export packaging workflow passes.
-- [x] Production Vercel deployment state is `READY` and served expected HTML with HTTP 200 through deployment verification.
-- [ ] Secondary BTCUSD native-browser path is rehearsed.
-- [ ] Fresh native-browser test passes with no cached state.
-- [ ] ChatGPT in-app browser test passes if available/required.
-- [ ] Supported Chrome/WebMCP test passes.
-- [ ] Slow-network rehearsal passes or fails gracefully.
-- [ ] Native golden path passes three consecutive times.
-- [ ] Native golden path passes on a second device/browser profile.
-- [ ] Public repository clone -> local run instructions work from scratch.
+- 0:00–0:15 — Problem in one sentence.
+- 0:15–0:30 — Why a visual-only trading dashboard is weak for agents.
+- 0:30–1:05 — XAUUSD market snapshot + strategy readiness.
+- 1:05–1:35 — Blocker explanation + evidence focus on the same screen.
+- 1:35–2:05 — Missed-opportunity review.
+- 2:05–2:30 — Risk simulation + execution-health safety boundary.
+- 2:30–2:45 — Human-agent shared-state value statement.
 
-## Video plan — hard ceiling under 3 minutes
+## Final rule
 
-- [x] Final-form script exists with a 2:45 target and buffer.
-- [ ] 0:00–0:15 — problem in one sentence.
-- [ ] 0:15–0:30 — why ordinary dashboards are weak for agents.
-- [ ] 0:30–1:05 — market snapshot + readiness.
-- [ ] 1:05–1:35 — blocker explanation + shared evidence focus.
-- [ ] 1:35–2:05 — missed-opportunity review.
-- [ ] 2:05–2:30 — risk simulation + execution-health safety boundary.
-- [ ] 2:30–2:45 — before/after value statement.
-- [ ] Show actual native WebMCP invocation behavior, not slides only.
-- [ ] Audio is understandable and captions are checked.
-- [ ] No credentials/private data visible anywhere in recording.
-
-## Submission copy checklist
-
-- [x] One-sentence product definition is understandable quickly.
-- [x] Problem statement uses human workflow language before trading jargon.
-- [x] “Why WebMCP” paragraph is explicit.
-- [x] “What is new during this challenge” paragraph is explicit.
-- [x] Seven-tool list is included without making it the opening pitch.
-- [x] Safety/read-only boundary is explicit.
-- [x] Live URL is filled in the draft.
-- [ ] Public repo URL is filled in and public.
-- [ ] YouTube URL is filled in and public.
-- [ ] Architecture diagram / concise flow is finalized for the submission page.
-- [ ] Screenshots are current and match the final deployed build.
-- [x] No unsupported “AI predicts the market” or guaranteed-profit language is used.
-- [ ] Known limitations are updated after native browser certification.
-
-## Final GO/NO-GO gates
-
-1. **Eligibility Gate — NO-GO:** public repository still required; prior/new separation and dated commits are ready.
-2. **WebMCP Gate — NO-GO:** automated contract passes, but native eligible-browser discovery/invocation proof is still required.
-3. **Safety Gate — PROVISIONAL GO:** read-only design, live-order primitive checks and secret scan pass; final public-repo audit still required.
-4. **Golden Path Gate — NO-GO:** automated handler path passes; native browser must pass three consecutive runs.
-5. **Evidence Gate — PROVISIONAL GO:** CI and deployment proof exist; native-browser screenshots/video remain required.
-6. **UX Gate — PROVISIONAL GO:** implementation is complete; final browser rehearsal still required.
-7. **Video Gate — NO-GO:** script exists; final native WebMCP recording not created yet.
-8. **Submission Gate — NO-GO:** live URL ready; public repo and YouTube links remain missing.
-9. **Availability Gate — NO-GO:** Vercel production is READY; public repo and unauthenticated clean-session judge rehearsal remain required.
-10. **Red-Team Gate — NO-GO:** run only after the other mandatory artifacts are final.
-
-**Rule:** If any mandatory gate is NO-GO, the project is not called READY and is not submitted until fixed or explicitly documented as an accepted non-mandatory limitation.
-
-## Current execution status
-
-### Done
-- Competition branch isolated from production `main`.
-- Deterministic XAUUSD/BTCUSD judge data created.
-- Human-agent shared console created.
-- Seven read-only WebMCP tools implemented.
-- Shared evidence focusing implemented.
-- Explicit WebMCP status and Reset demo implemented.
-- Read-only/simulation safety boundary implemented.
-- Prior-vs-new work document created.
-- Claim ledger, security notes, judge runbook, submission draft and video script created.
-- Competition CI repaired and passing.
-- Seven-tool automated golden-path contract passes.
-- Static server smoke test passes.
-- Secret/private-path scan passes.
-- Clean public-export package and MIT license generated.
-- Production Vercel deployment is READY at `https://tradeguard-agent-console.vercel.app`.
-- Deployment evidence recorded.
-
-### Immediate next blockers
-
-1. Create a **new public GitHub repository** for the already prepared clean export. Do not make the private TradeGuard engine repository public.
-2. Run **native WebMCP browser certification** against the production URL and capture evidence.
-3. Rehearse the native golden path three consecutive times plus a second browser/profile.
-4. Run final dependency/CSP/browser-console/security audit against the exact public repository and deployment.
-5. Record the final under-three-minute video from the certified build.
-6. Fill public repo + YouTube links, run red-team review, then make the final GO/NO-GO decision.
+Do not add new trading features now. From this point forward, only changes that strengthen eligibility, evidence, video clarity, submission copy, safety or judge reproducibility are allowed.

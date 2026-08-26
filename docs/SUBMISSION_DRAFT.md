@@ -14,7 +14,7 @@ A read-only WebMCP market-evidence console where a browser agent and a human ins
 
 Trading dashboards are visually dense. A human can interpret charts, strategy cards and execution diagnostics, but an agent that only sees a page must infer meaning from layout and text. That makes agent assistance brittle and difficult to audit.
 
-TradeGuard Agent Console turns the judge-facing workflow into explicit, schema-constrained WebMCP tools. Instead of scraping a trading screen, the agent asks the page for the exact market snapshot, strategy readiness, blocker evidence, missed-opportunity records, risk simulation or execution health it needs. Every tool call also changes the same visible console, so the human can inspect the evidence the agent used.
+TradeGuard Agent Console turns the judge-facing workflow into explicit, schema-constrained WebMCP tools. Instead of scraping a trading screen, the agent asks the page for the exact market snapshot, strategy readiness, blocker evidence, missed-opportunity records, risk simulation or execution health it needs. Every successful tool call also changes the same visible console, so the human can inspect the evidence the agent used.
 
 ## What it does
 
@@ -53,6 +53,7 @@ New challenge work includes:
 - Judge runbook, prior-work separation, claim ledger and security documentation.
 - A production Vercel deployment that serves the public competition console without local setup.
 - A separate public GitHub repository containing only the competition-safe layer.
+- Supported-Chrome WebMCP certification with three consecutive full golden-path runs.
 
 See `PREEXISTING_WORK.md` for the exact prior/new boundary.
 
@@ -64,7 +65,7 @@ The challenge data is deterministic on purpose: judges do not need market hours,
 
 Automated tests load the real tool definitions against a mock WebMCP registration surface, verify all seven tool contracts, execute the XAUUSD golden path, cover invalid symbol/strategy/risk cases, enforce read-only annotations and scan the public layer for common secret/private-path patterns.
 
-The production demo is deployed on Vercel and has been verified to return HTTP 200 with the expected console. The public repository release commit `8b87c94335ace5c9f8e40cfd7a18cb11513c08a6` also completed its first GitHub Actions verification workflow successfully. Native WebMCP discovery in an eligible browser remains a separate final certification gate and will not be claimed until rehearsed.
+We also certified the production page through a supported Chrome WebMCP path. Exactly seven tools were discovered and executed. The complete XAUUSD sequence was reset and repeated three consecutive times for **21/21 successful calls with identical deterministic results**. BTCUSD also passed, while unsupported symbols, unknown strategies and risk budgets outside 1–1000 were rejected. Execution health remained `writes=false` and `SIMULATION_ONLY`.
 
 ## Safety
 
@@ -78,13 +79,18 @@ The biggest design challenge was resisting the temptation to expose the entire p
 
 The second challenge was WebMCP's evolving draft API. The implementation was updated to the current document-level `modelContext` producer surface and plain tool return values, and the contract test is designed to catch regressions in our own integration assumptions.
 
+A third challenge was separating browser availability from actual native WebMCP execution. We treated HTTP availability, tool registration and tool invocation as separate gates, then certified the complete invocation path independently.
+
 ## Accomplishments
 
 - A judge can open a production demo without a broker or API key.
-- The automated contract harness executes one deterministic seven-tool XAUUSD review path.
-- The agent-facing tool model and the human-facing console share the same selected asset and evidence focus state by design.
-- Every public tool is read-only by design and CI checks that no live order primitives enter the public tool layer.
-- Unsupported WebMCP environments are reported explicitly rather than silently falling back and claiming success.
+- The public page exposes exactly seven read-only WebMCP tools.
+- The complete XAUUSD path completed three consecutive times: 21/21 successful tool calls.
+- The same agent-selected evidence becomes visible in the human console.
+- BTCUSD secondary-path testing passed.
+- Unsupported symbol/strategy/risk inputs fail safely.
+- Every public tool is read-only and no live order tool exists.
+- Unsupported WebMCP environments are reported explicitly rather than silently claiming success.
 - The public layer has an evidence/claim discipline so demo fixture values are not presented as live market facts.
 - The public source repository is separate from the private TradeGuard execution engine.
 
@@ -108,8 +114,7 @@ After the challenge, the same read-only pattern could be connected to authentica
 
 Do not submit this text until:
 
-- Native WebMCP browser path is verified.
-- ChatGPT in-app browser path is verified if required/available for judging.
-- Final public repository review confirms the license and required source are present.
-- Final video URL is public and the final cut is under three minutes.
+- The final video URL is public and the cut is under three minutes with audio.
+- The final public repository review confirms the license and required source are present.
 - Every factual/quantitative claim is checked against `CLAIM_LEDGER.md`.
+- Final red-team review is complete.
